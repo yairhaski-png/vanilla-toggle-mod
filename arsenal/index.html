@@ -2492,6 +2492,7 @@ function countryRow(){
 function startCountryDrill(c){
   const ws=shuffle(WEAPONS.filter(w=>!w.gen&&w.country===c)), qs=ws.slice(0,7).map(w=>({t:"id",w:w.id}));
   ws.filter(w=>PARTS[w.sil]).slice(0,3).forEach(w=>qs.push({t:"part",w:w.id}));
+  ws.filter(w=>/^\d{4}$/.test(w.year)).slice(0,2).forEach(w=>qs.push({t:"spec",w:w.id,k:"year"}));
   startLesson({u:COURSE[0],ui:0,n:{t:"practice",name:`הנשקים של ${c}`},key:"practice",cty:c},shuffle(qs));
 }
 /* ---- flashcards: drawing on the front, the key facts on the back; "knew it" / "not yet" */
