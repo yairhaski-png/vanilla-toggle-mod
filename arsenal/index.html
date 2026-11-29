@@ -2482,6 +2482,7 @@ const eraOf=w=>{const y=+w.year; return ERAS.findIndex(e=>y>=e[1]&&y<=e[2]);};
 function startEraDrill(i){
   const ws=shuffle(WEAPONS.filter(w=>!w.gen&&eraOf(w)===i)), qs=ws.slice(0,7).map(w=>({t:"id",w:w.id}));
   qs.push({t:"rank",k:"year"}); ws.filter(w=>PARTS[w.sil]).slice(0,2).forEach(w=>qs.push({t:"part",w:w.id}));
+  ws.slice(7,9).forEach(w=>qs.push({t:"spec",w:w.id,k:"country"}));
   startLesson({u:COURSE[0],ui:0,n:{t:"practice",name:`נשקים מהתקופה ${ERAS[i][0]}`},key:"practice"},shuffle(qs));
 }
 function countryRow(){
