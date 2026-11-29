@@ -863,7 +863,8 @@ body{font-size:16px}
 .wotd-sil{width:96px;flex:none}.wotd-sil svg{width:100%;height:auto;display:block}
 .wotd-card .t{flex:1;min-width:0;display:flex;flex-direction:column}
 .wotd-card small{color:#DA9A00;font-weight:900;font-size:12px;letter-spacing:.3px}
-.wotd-card b{font-size:16px;line-height:1.2}.wotd-card b.wn-long{font-size:14px}.wotd-card p{margin:0;color:var(--muted);font-size:13px}
+.wotd-card b{font-size:16px;line-height:1.2}
+.wotd-card .wm-k{white-space:nowrap}.wotd-card b.wn-long{font-size:14px}.wotd-card p{margin:0;color:var(--muted);font-size:13px}
 .wotd-gem{display:flex;align-items:center;gap:3px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--gem, #1CB0F6) 14%,transparent);color:var(--gem, #1CB0F6);font-weight:900;animation:wiggle 2.4s ease-in-out infinite}
 .wotd-gem svg{width:18px;height:18px;fill:currentColor}
 .wotd-gem.got{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);animation:none}
@@ -3398,7 +3399,7 @@ function finishBlitz(){
 function wotd(){ const d=Math.floor(new Date(today()).getTime()/864e5); const list=WEAPONS.filter(w=>!w.gen); return list[(d*7)%list.length]; }
 function wotdCard(){
   const w=wotd(), got=S.wotd===today();
-  return `<button class="wotd-card" id="wotdGo"><div class="wotd-sil">${silSvg(w)}</div><div class="t"><small>נשק היום</small><b class="${w.n.length>=12?"wn-long":""}">${esc(w.n)}</b><p>${esc(w.type)} · ${esc(w.country)} · ${esc(w.year)}</p></div>
+  return `<button class="wotd-card" id="wotdGo"><div class="wotd-sil">${silSvg(w)}</div><div class="t"><small>נשק היום</small><b class="${w.n.length>=12?"wn-long":""}">${esc(w.n)}</b><p><span class="wm-k">${esc(w.type)} ·</span> <span class="wm-k">${esc(w.country)} · ${esc(w.year)}</span></p></div>
     <span class="wotd-gem ${got?"got":""}">${got?ico("i-check"):ico("i-gem")+"<b>5</b>"}</span></button>`;
 }
 function openWotd(){
