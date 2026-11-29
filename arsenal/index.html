@@ -2481,7 +2481,7 @@ const ERAS=[["עד 1945",0,1945],["1946 עד 1979",1946,1979],["1980 עד 1999",
 const eraOf=w=>{const y=+w.year; return ERAS.findIndex(e=>y>=e[1]&&y<=e[2]);};
 function startEraDrill(i){
   const ws=shuffle(WEAPONS.filter(w=>!w.gen&&eraOf(w)===i)), qs=ws.slice(0,7).map(w=>({t:"id",w:w.id}));
-  qs.push({t:"rank",k:"year"}); ws.filter(w=>PARTS[w.sil]).slice(0,2).forEach(w=>qs.push({t:"part",w:w.id}));
+  qs.push({t:"rank",k:"year",era:i}); ws.filter(w=>PARTS[w.sil]).slice(0,2).forEach(w=>qs.push({t:"part",w:w.id}));
   ws.slice(7,9).forEach(w=>qs.push({t:"spec",w:w.id,k:"country"}));
   startLesson({u:COURSE[0],ui:0,n:{t:"practice",name:`נשקים מהתקופה ${ERAS[i][0]}`},key:"practice"},shuffle(qs));
 }
@@ -3366,11 +3366,11 @@ const RANK_KINDS={
 const typePlural=f=>({"מקלע":"מקלעים","אקדח":"אקדחים","רובה":"רובים","תת-מקלע":"תת-מקלעים"})[f]||f;
 function buildRank(q){
   const k=RANK_KINDS[q.k]?q.k:shuffle(Object.keys(RANK_KINDS))[0], K=RANK_KINDS[k], n=q.n||4;
-  const far=(a,b)=>k==="year"?Math.abs(a-b)>=8:Math.max(a,b)/Math.min(a,b)>=1.25;
+  const far=(a,b)=>k==="year"?Math.abs(a-b)>=(q.era!=null?3:8):Math.max(a,b)/Math.min(a,b)>=1.25;
   const pick=[];
-  for(const w of shuffle(WEAPONS.filter(w=>!w.gen&&K.get(w)&&(!q.f||w.type.startsWith(q.f))))){ const v=K.get(w); if(pick.every(x=>far(K.get(x),v))) pick.push(w); if(pick.length===n) break; }
+  for(const w of shuffle(WEAPONS.filter(w=>!w.gen&&K.get(w)&&(!q.f||w.type.startsWith(q.f))&&(q.era==null||eraOf(w)===q.era)))){ const v=K.get(w); if(pick.every(x=>far(K.get(x),v))) pick.push(w); if(pick.length===n) break; }
   pick.sort((a,b)=>K.get(a)-K.get(b));
-  q.items=pick.map(w=>w.n); q.q=q.f?`${K.q} (רק ${typePlural(q.f)})`:K.q; q.e=pick.map(w=>`${w.n}: ${K.show(K.get(w))}`).join(" · ")+".";
+  q.items=pick.map(w=>w.n); q.q=q.f?`${K.q} (רק ${typePlural(q.f)})`:q.era!=null?`${K.q} (נשקים מהתקופה ${ERAS[q.era][0]})`:K.q; q.e=pick.map(w=>`${w.n}: ${K.show(K.get(w))}`).join(" · ")+".";
 }
 
 /* ---- banner that slides in when a new unit opens on the path */
