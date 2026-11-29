@@ -2322,7 +2322,8 @@ const BADGES=[
   ...COURSE.map(u=>({n:"בוגר: "+u.title,d:"סיים את כל היחידה",ic:"i-trophy",c:u.c[0],v:()=>+unitDone(u.id),max:1})),
   {n:"מפקד",d:"סיים את כל הקורס",ic:"i-trophy",c:"#FFC800",v:()=>lessonsDone(),max:LESSON_COUNT},
 ];
-const earned=b=>b.v()>=b.max;
+/* a badge, once reached, stays earned even if its target later grows (for example when new countries join the drill) */
+const earned=b=>{ const kept=S.badgeKept||(S.badgeKept=[]); if(kept.includes(b.n)) return true; if(b.v()>=b.max){ kept.push(b.n); return true; } return false; };
 
 /* ------------------------------------------------------------------ chrome */
 let tab="learn";
@@ -2591,7 +2592,7 @@ function compareSheet(a,b){
 function renderBadges(){
   const n=BADGES.filter(earned).length;
   $("#main").innerHTML=`<h1 class="page-title">הישגים</h1><p class="page-sub">${n} מתוך ${BADGES.length} עיטורים</p>
-   <div class="list">${BADGES.map(b=>{const e=earned(b),v=Math.min(b.v(),b.max);return `<div class="li ${e?"":"off"}"><div class="ic" style="--c:${b.c}"><svg viewBox="0 0 24 24" style="fill:#fff"><use href="#${b.ic}"/></svg></div>
+   <div class="list">${BADGES.map(b=>{const e=earned(b),v=e?b.max:Math.min(b.v(),b.max);return `<div class="li ${e?"":"off"}"><div class="ic" style="--c:${b.c}"><svg viewBox="0 0 24 24" style="fill:#fff"><use href="#${b.ic}"/></svg></div>
      <div class="t"><b>${esc(b.n)}</b><small>${esc(b.d)}</small><div class="pbar" style="height:14px"><i style="width:${v/b.max*100}%"></i><span style="font-size:11px">${v}/${b.max}</span></div></div></div>`;}).join("")}</div>`;
 }
 function renderShop(){
