@@ -3382,12 +3382,14 @@ const VS_KINDS={
   rng:{q:"לאיזה נשק טווח אפקטיבי ארוך יותר?",get:w=>vsNum(w.rng),show:w=>`${vsNum(w.rng)} מ'`,low:0,ratio:1.4},
   mag:{q:"באיזה נשק יש יותר כדורים במחסנית?",get:w=>/חגור/.test(w.mag)?null:vsNum(w.mag),show:w=>`${vsNum(w.mag)} כדורים`,low:0,ratio:1.4},
 };
-function vsNum(x){const m=String(x).replace(/,/g,"").match(/\d+(\.\d+)?/);return m?+m[0]:null;}
+/* one clear number, or null: "20, 30 או 40", "4 עד 7" or "2 צינורות של 7" have no single value to compare. Notes in brackets are ignored */
+function vsNum(x){ const t=String(x).replace(/\([^)]*\)/g,"").replace(/,(?=\d{3})/g,""); if(/צינורות/.test(t)) return null; const m=t.match(/\d+(\.\d+)?/g); return m&&m.length===1?+m[0]:null; }
 function renderVs(q,kick,tm){
   const kind=q.k||shuffle(Object.keys(VS_KINDS))[0], K=VS_KINDS[kind];
   const pool=WEAPONS.filter(w=>!w.gen&&K.get(w)!==null&&(!q.f||w.type.startsWith(q.f)));
-  let a,b,ok=false;
-  for(let t=0;t<80&&!ok;t++){ [a,b]=shuffle(pool); const x=K.get(a),y=K.get(b); ok=K.gap?Math.abs(x-y)>=K.gap:Math.max(x,y)/Math.min(x,y)>=K.ratio; }
+  const far=(a,b)=>{ const x=K.get(a),y=K.get(b); return K.gap?Math.abs(x-y)>=K.gap:Math.max(x,y)/Math.min(x,y)>=K.ratio; };
+  const pairs=[]; pool.forEach((a,i)=>pool.slice(i+1).forEach(b=>{ if(far(a,b)) pairs.push([a,b]); })); /* only pairs that are clearly apart, never a near-tie */
+  const [a,b]=shuffle(shuffle(pairs)[0]||shuffle(pool).slice(0,2));
   const x=K.get(a), y=K.get(b), win=K.low?(x<y?0:1):(x>y?0:1);
   L.cur={t:"mc",a:[a.n,b.n],c:win,e:`${a.n}: ${K.show(a)}. ${b.n}: ${K.show(b)}.`};
   frame(`${kick}<h1 class="l-title">${esc(q.q||K.q)}</h1>${q.f?`<p class="part-sub">שני ${esc(typePlural(q.f))}, אחד מול השני</p>`:""}
