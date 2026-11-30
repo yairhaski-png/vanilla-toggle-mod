@@ -18,4 +18,6 @@ const res=await p.evaluate(()=>{const bad=[];
   if(q.t==="vs"&&q.k){ if(!VS_KINDS[q.k]) bad.push('unknown vs kind '+q.k); else { const K=VS_KINDS[q.k]; const pool=WEAPONS.filter(w=>!w.gen&&K.get(w)!==null&&(!q.f||w.type.startsWith(q.f))); let pairs=0; for(const a of pool)for(const b of pool){ if(a===b)continue; const x=K.get(a),y=K.get(b); if(K.gap?Math.abs(x-y)>=K.gap:Math.max(x,y)/Math.min(x,y)>=K.ratio) pairs++; } if(pairs<6) bad.push(u.id+':'+i+' vs '+q.k+' '+(q.f||'')+' pairs '+pairs); } }
  })));
  WEAPONS.forEach(w=>{if(!SIL[w.sil]) bad.push('no SIL '+w.id)});
+ // a part whose centre lies inside a later part's box cannot be tapped: the later box sits on top
+ for(const [sil,parts] of Object.entries(PARTS)){const ks=Object.keys(parts);ks.forEach((k,i)=>{const [,x,y,w,h]=parts[k],cx=x+w/2,cy=y+h/2;ks.slice(i+1).forEach(k2=>{const [,x2,y2,w2,h2]=parts[k2];if(cx>=x2&&cx<=x2+w2&&cy>=y2&&cy<=y2+h2)bad.push('part '+sil+'.'+k+' hidden under '+k2);});});}
  return bad.length?bad.join('\n'):'all good';});console.log(res);await b.close();process.exit(res==='all good'?0:1);})();
