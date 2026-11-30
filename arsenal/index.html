@@ -2683,7 +2683,7 @@ function flashcards(list){
 function weaponSheet(w){
   S.seen=S.seen||[]; if(!S.seen.includes(w.id)){S.seen.push(w.id);save();}
   const rows=[["סוג",w.type],["מדינה",w.country],["שנה",w.year],["מתכנן",w.by],["תחמושת",w.cal],["מנגנון",w.act],["מחסנית",w.mag],["טווח אפקטיבי",w.rng],["משקל",w.kg]];
-  const num=x=>{const m=String(x).replace(/,/g,"").match(/\d+(\.\d+)?/);return m?+m[0]:null;};
+  const num=vsNum; /* one clear value or no bar: "20, 30 או 40" has no single length to draw */
   const bars=[["טווח",num(w.rng),1800,"מ'","var(--blue)"],["משקל",num(w.kg),14,"ק\"ג","var(--orange)"],["מחסנית",/חגור/.test(w.mag)?null:num(w.mag),50,"כדורים","var(--green)"]].filter(b=>b[1]!==null);
   sheet(`<div class="sil-box big-sil">${PARTS[w.sil]?partsTour(w.sil):silSvg(w)}${w.gen?`<span class="gen">איור כללי</span>`:""}</div><h2>${esc(w.n)}</h2>
     <p class="w-sub">${esc(w.type)} · ${esc(w.country)} · ${esc(w.year)}</p>
