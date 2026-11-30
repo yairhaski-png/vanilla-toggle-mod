@@ -3438,7 +3438,7 @@ const flagSvg=c=>`<svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">$
 function renderFlag(q,kick,tm){
   const pool=WEAPONS.filter(w=>!w.gen&&FLAGS[w.country]);
   const w=q.w&&FLAGS[(WMAP[q.w]||{}).country]?WMAP[q.w]:shuffle(pool)[0];
-  const others=shuffle(Object.keys(FLAGS).filter(c=>c!==w.country)).slice(0,3);
+  const others=shuffle(Object.keys(FLAGS).filter(c=>!ctyNear(c,w.country))).slice(0,3);
   L.cur={t:"mc",a:[w.country,...others],c:0,e:`${w.n} · ${w.country} · ${w.year}. ${w.fact}`}; L.curW=w.id;
   L.order=shuffle([0,1,2,3]);
   frame(`${kick}<h1 class="l-title">מאיזו מדינה מגיע ${esc(w.n)}?</h1><div class="id-card">${silSvg(w,"sil")}</div>
@@ -3540,6 +3540,8 @@ const calTok=v=>new Set((String(v).match(/\d+(?:\.\d+)?×\d+|\.\d+(?:-\d+)?|\d+ 
 const SPEC_STOP=new Set(["של","מפעל","מפעלי","הנשק","הרובים","התכנון","לשכת","ייצור","ג'ון","האחים","ויוסף"]), SPEC_ALIAS={"סיג":"sig","זאוור":"sauer","herstal":"הרסטל"};
 const nameTok=v=>new Set(String(v).replace(/[(),.]/g," ").split(/\s+/).map(t=>t.toLowerCase()).map(t=>SPEC_ALIAS[t]||t).filter(t=>t.length>2&&!SPEC_STOP.has(t)));
 const ctyTok=v=>new Set(String(v).split(/ ו(?=\S)/));
+/* Russia and the Soviet Union count as one, so neither is offered as the "other" country for the other */
+const ctyNear=(a,b)=>{ const S=x=>new Set([...ctyTok(x)].map(t=>t==="רוסיה"?"ברית המועצות":t)); const A=S(a); return [...S(b)].some(t=>A.has(t)); };
 const overlap=(f)=>(a,b)=>{ const A=f(a); return [...f(b)].some(t=>A.has(t)); };
 const SPEC_KINDS={
   cal:{q:w=>`איזו תחמושת יורה ${w.n}?`,ok:w=>true,key:v=>String(v).replace(/[^\d.×]/g,"").slice(0,7),clash:overlap(calTok)},
@@ -3621,9 +3623,9 @@ const FAMILIES={"רובה סער":["רובה סער","קרבין"],"אקדח":["
 function renderOdd(q,kick,tm){
   const ok=WEAPONS.filter(w=>!w.gen);
   const groups=[];
-  [...new Set(ok.map(w=>w.country))].forEach(c=>{const m=ok.filter(w=>w.country===c); if(m.length>=3) groups.push({title:`איזה נשק לא מגיע מ${c}?`,m,why:w=>`${w.n} מגיע מ${w.country}`});});
-  Object.entries(FAMILIES).forEach(([name,types])=>{const m=ok.filter(w=>types.includes(w.type)); if(m.length>=3) groups.push({title:`איזה מהם הוא לא ${name}?`,m,why:w=>`${w.n} הוא ${w.type}`});});
-  const g=shuffle(groups)[0], three=shuffle(g.m).slice(0,3), out=shuffle(ok.filter(w=>!g.m.includes(w)))[0];
+  [...new Set(ok.map(w=>w.country))].forEach(c=>{const m=ok.filter(w=>w.country===c); if(m.length>=3) groups.push({title:`איזה נשק לא מגיע מ${c}?`,m,fits:w=>ctyNear(w.country,c),why:w=>`${w.n} מגיע מ${w.country}`});});
+  Object.entries(FAMILIES).forEach(([name,types])=>{const m=ok.filter(w=>types.includes(w.type)); if(m.length>=3) groups.push({title:`איזה מהם הוא לא ${name}?`,m,fits:w=>types.includes(w.type)||w.type.startsWith(name),why:w=>`${w.n} הוא ${w.type}`});});
+  const g=shuffle(groups)[0], three=shuffle(g.m).slice(0,3), out=shuffle(ok.filter(w=>!g.fits(w)))[0]; /* the odd one must not also fit the group, e.g. a heavy machine gun among machine guns */
   L.cur={t:"mc",a:[out.n,...three.map(w=>w.n)],c:0,e:`${g.why(out)}. השאר: ${three.map(w=>w.n).join(", ")}.`};
   L.order=shuffle([0,1,2,3]); const all=[out,...three];
   frame(`${kick}<h1 class="l-title">${esc(g.title)}</h1><div class="opts pic-grid odd-grid">${L.order.map((ai,k)=>`<button class="opt pic" style="--d:${k}" data-a="${ai}"><span class="k">${k+1}</span>${silSvg(all[ai])}<b class="odd-n">${esc(all[ai].n)}</b></button>`).join("")}</div>`,"בדיקה",true,"",tm);
