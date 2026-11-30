@@ -959,7 +959,8 @@ body{font-size:16px}
 .arm-star{position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;background:#FFC800;display:grid;place-items:center;box-shadow:0 2px 0 #E0A800;z-index:1}.arm-star svg{width:15px;height:15px;fill:#fff}
 .arm-mast{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:800;color:#C88A00}.arm-mast svg{width:16px;height:16px;fill:#FFC800}
 .cty-wrap{margin:12px 0 4px}.cty-wrap>b{display:block;margin-bottom:8px;font-size:15px}
-.cty-row{display:flex;gap:10px;overflow-x:auto;padding:8px 8px 6px;scrollbar-width:thin}
+.cty-row{display:flex;gap:10px;overflow-x:auto;padding:8px 8px 6px;scrollbar-width:thin;scroll-snap-type:x proximity;scroll-padding-inline:8px;overscroll-behavior-x:contain}
+.cty-row>.cty{scroll-snap-align:start}
 .cty{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer;position:relative;min-width:72px}
 .cty .flag-svg{width:40px;height:27px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}.cty small{font-weight:800;font-size:12px;white-space:nowrap}
 .cty span{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--blue);color:#fff;font-size:11px;font-weight:900;border-radius:10px;padding:1px 6px}
