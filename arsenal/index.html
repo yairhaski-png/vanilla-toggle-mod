@@ -3535,19 +3535,25 @@ function startHard(){
   startLesson({u:COURSE[0],ui:0,n:{t:"practice",name:"נשקים קשים"},key:"practice"},shuffle(qs).slice(0,10));
 }
 
+/* "clash": two answers that share a caliber, a designer's name or a country, so a distractor would also be (partly) true */
+const calTok=v=>new Set((String(v).match(/\d+(?:\.\d+)?×\d+|\.\d+(?:-\d+)?|\d+ גאוג/g)||[]).map(t=>t===".308"?"7.62\u00D751":t));
+const SPEC_STOP=new Set(["של","מפעל","מפעלי","הנשק","הרובים","התכנון","לשכת","ייצור","ג'ון","האחים","ויוסף"]), SPEC_ALIAS={"סיג":"sig","זאוור":"sauer","herstal":"הרסטל"};
+const nameTok=v=>new Set(String(v).replace(/[(),.]/g," ").split(/\s+/).map(t=>t.toLowerCase()).map(t=>SPEC_ALIAS[t]||t).filter(t=>t.length>2&&!SPEC_STOP.has(t)));
+const ctyTok=v=>new Set(String(v).split(/ ו(?=\S)/));
+const overlap=(f)=>(a,b)=>{ const A=f(a); return [...f(b)].some(t=>A.has(t)); };
 const SPEC_KINDS={
-  cal:{q:w=>`איזו תחמושת יורה ${w.n}?`,ok:w=>true,key:v=>String(v).replace(/[^\d.×]/g,"").slice(0,7)},
+  cal:{q:w=>`איזו תחמושת יורה ${w.n}?`,ok:w=>true,key:v=>String(v).replace(/[^\d.×]/g,"").slice(0,7),clash:overlap(calTok)},
   mag:{q:w=>`כמה כדורים יש במחסנית הרגילה של ${w.n}?`,ok:w=>/^\d+$/.test(w.mag),key:v=>String(v)},
-  by:{q:w=>`מי תכנן את ${w.n}?`,ok:w=>true,key:v=>String(v).split(/[ (]/)[0],skip:(x,w)=>x.country===w.country},
+  by:{q:w=>`מי תכנן את ${w.n}?`,ok:w=>true,key:v=>String(v).split(/[ (]/)[0],skip:(x,w)=>x.country===w.country,clash:overlap(nameTok)},
   act:{q:w=>`איך עובד המנגנון של ${w.n}?`,ok:w=>true,key:v=>{ const f=String(v).split(/[ ,]/)[0]; return f==="בוכנת"?"גזים":f; }}, /* every gas variant is one family, so a distractor is never also true */
-  country:{q:w=>`מאיזו מדינה מגיע ${w.n}?`,ok:w=>!!w.country,key:v=>String(v)},
+  country:{q:w=>`מאיזו מדינה מגיע ${w.n}?`,ok:w=>!!w.country,key:v=>String(v),clash:overlap(ctyTok)},
   year:{q:w=>`באיזו שנה הופיע ${w.n}?`,ok:w=>/^\d{4}$/.test(w.year),key:v=>String(v)},
 };
 function renderSpec(q,kick,tm){
   const w=WMAP[q.w], kinds=Object.keys(SPEC_KINDS).filter(k=>SPEC_KINDS[k].ok(w)), k=kinds.includes(q.k)?q.k:shuffle(kinds)[0], K=SPEC_KINDS[k];
   let wrong;
   if(k==="mag"){ const n=+w.mag; wrong=shuffle([5,6,7,8,10,13,15,17,20,25,30,40,50,100].filter(x=>x!==n).sort((a,b)=>Math.abs(a-n)-Math.abs(b-n)).slice(0,5)).slice(0,3).map(String); }
-  else { const seen=new Set([K.key(w[k])]); wrong=[]; for(const x of shuffle(WEAPONS)){ const kk=K.key(x[k]); if(!x[k]||seen.has(kk)||(K.skip&&K.skip(x,w))) continue; seen.add(kk); wrong.push(x[k]); if(wrong.length===3) break; } }
+  else { const seen=new Set([K.key(w[k])]); wrong=[]; for(const x of shuffle(WEAPONS)){ const kk=K.key(x[k]); if(!x[k]||seen.has(kk)||(K.skip&&K.skip(x,w))||(K.clash&&[w[k],...wrong].some(y=>K.clash(x[k],y)))) continue; seen.add(kk); wrong.push(x[k]); if(wrong.length===3) break; } }
   L.cur={t:"mc",a:[w[k],...wrong],c:0,e:`${w.n}: ${w.country}, ${w.year} · ${w.cal} · מחסנית ${w.mag} · ${w.act} · ${w.by}.`};
   L.order=shuffle([0,1,2,3]);
   frame(`${kick}<h1 class="l-title">${esc(K.q(w))}</h1><div class="id-card">${silSvg(w,"sil")}</div>
