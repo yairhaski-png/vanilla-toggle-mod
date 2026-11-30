@@ -2614,7 +2614,7 @@ function renderBadges(){
   const n=BADGES.filter(earned).length;
   $("#main").innerHTML=`<h1 class="page-title">הישגים</h1><p class="page-sub">${n} מתוך ${BADGES.length} עיטורים</p>
    <div class="list">${BADGES.map(b=>{const e=earned(b),v=e?b.max:Math.min(b.v(),b.max);return `<div class="li ${e?"":"off"}"><div class="ic" style="--c:${b.c}"><svg viewBox="0 0 24 24" style="fill:#fff"><use href="#${b.ic}"/></svg></div>
-     <div class="t"><b>${esc(b.n)}</b><small>${esc(b.d)}</small><div class="pbar" style="height:14px"><i style="width:${v/b.max*100}%"></i><span style="font-size:11px">${v}/${b.max}</span></div></div></div>`;}).join("")}</div>`;
+     <div class="t"><b>${esc(b.n)}</b><small>${esc(b.d)}</small><div class="pbar" style="height:14px"><i style="width:${v/b.max*100}%"></i><span style="font-size:11px${e?";color:#5C3D00":""}">${v}/${b.max}</span></div></div></div>`;}).join("")}</div>`;
 }
 function renderShop(){
   const items=[
@@ -3422,7 +3422,7 @@ function unitBanner(u){
 const TYPE_NAMES={mc:"בחירה",tf:"נכון / לא נכון",match:"התאמה",id:"זיהוי נשק",pic:"זיהוי לפי ציור",part:"גע בחלק",label:"שמות חלקים",spec:"מפרט",rank:"סידור",order:"סדר",peek:"מה מסתתר",miss:"חלק חסר",gap:"השלמה",vs:"מי מנצח",flag:"דגלים",odd:"יוצא דופן",type:"הקלדה",story:"סיפור",hear:"האזנה"};
 function statsCard(){
   const ts=Object.entries(S.ts||{}).filter(([t,v])=>v[1]>=1&&TYPE_NAMES[t]).sort((a,b)=>b[1][1]-a[1][1]).slice(0,6);
-  if(!ts.length) return `<div class="card stats-card"><h3>סטטיסטיקה</h3><p class="page-sub" style="margin:0">ענה על כמה שאלות, וכאן יופיע הדיוק שלך לפי סוג שאלה ולפי נשק.</p></div>`;
+  if(!ts.length) return `<div class="card stats-card"><h3>דיוק לפי סוג שאלה</h3><p class="page-sub" style="margin:0">ענה על כמה שאלות, וכאן יופיע הדיוק שלך לפי סוג שאלה ולפי נשק.</p></div>`;
   const ws=Object.entries(S.wst||{}).filter(([w,v])=>WMAP[w]&&v[1]>=2);
   const best=[...ws].sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][1]-a[1][1]).slice(0,3);
   const hard=[...ws].filter(([,v])=>v[0]<v[1]).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,3);
