@@ -20,4 +20,8 @@ const res=await p.evaluate(()=>{const bad=[];
  WEAPONS.forEach(w=>{if(!SIL[w.sil]) bad.push('no SIL '+w.id)});
  // a part whose centre lies inside a later part's box cannot be tapped: the later box sits on top
  for(const [sil,parts] of Object.entries(PARTS)){const ks=Object.keys(parts);ks.forEach((k,i)=>{const [,x,y,w,h]=parts[k],cx=x+w/2,cy=y+h/2;ks.slice(i+1).forEach(k2=>{const [,x2,y2,w2,h2]=parts[k2];if(cx>=x2&&cx<=x2+w2&&cy>=y2&&cy<=y2+h2)bad.push('part '+sil+'.'+k+' hidden under '+k2);});});}
- return bad.length?bad.join('\n'):'all good';});console.log(res);await b.close();process.exit(res==='all good'?0:1);})();
+ return bad.length?bad.join('\n'):'all good';});
+// a caliber like 7.62×39 inside Hebrew text shows reversed (39×7.62) unless wrapped in LRI…PDI (U+2066/U+2069); SVG lines set direction themselves
+const src=require('fs').readFileSync(require('path').resolve(__dirname,'..','index.html'),'utf8');const calBad=[];
+src.split('\n').forEach((line,n)=>{if(line.includes('<svg')||line.includes('direction="ltr"'))return;for(const m of line.matchAll(/(?<![\d.])\d[\d.]*×\d+/g)){if(line[m.index-1]!=='\u2066')calBad.push('line '+(n+1)+': caliber '+m[0]+' not wrapped in LRI/PDI');}});
+const out=calBad.length?(res==='all good'?'':res+'\n')+calBad.join('\n'):res;console.log(out);await b.close();process.exit(out==='all good'?0:1);})();
