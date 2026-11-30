@@ -874,6 +874,8 @@ body{font-size:16px}
 .arm-col .pbar{height:14px}.arm-col .pbar i{background:linear-gradient(90deg,#FFC800,#FF9B1A)}
 .arm-col small{display:block;margin-top:6px;color:var(--muted);font-weight:700;font-size:12px}
 .arm-card{position:relative;animation:armIn .4s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--d,0)*40ms)}
+/* cards far below the fold skip layout and paint until scrolled near */
+.arm-card:nth-child(n+9){content-visibility:auto;contain-intrinsic-size:auto 230px}
 @keyframes armIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @media (hover:hover){.arm-card:hover{transform:translateY(-2px);border-color:var(--blue-line)}.arm-card:hover .sil{transform:scale(1.04)}}
 .arm-card .sil{transition:transform .25s}
