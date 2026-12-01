@@ -2916,11 +2916,14 @@ let L=null;
 function spreadQs(a){
   const groups={}; shuffle(a).forEach(q=>(groups[q.t]=groups[q.t]||[]).push(q));
   const out=Object.values(groups).flatMap(g=>g.map((q,i)=>({q,k:(i+0.2+Math.random()*0.6)/g.length}))).sort((x,y)=>x.k-y.k).map(x=>x.q);
-  const clash=(x,y)=>x&&y&&x.w&&x.w===y.w, okAt=(q,k,skip)=>![k-1,k+1].some(n=>n!==skip&&clash(q,out[n]));
-  for(let pass=0;pass<2;pass++) for(let i=1;i<out.length;i++){
-    if(!clash(out[i],out[i-1])) continue;
-    const j=out.findIndex((q,k)=>Math.abs(k-i)>1&&okAt(q,i,-1)&&okAt(out[i],k,-1)&&!clash(q,out[i])); /* a swap that leaves no new pair */
-    if(j>=0) [out[i],out[j]]=[out[j],out[i]];
+  const clash=(x,y)=>x&&y&&x.w&&x.w===y.w, pairs=()=>out.reduce((c,q,k)=>c+(k&&clash(q,out[k-1])?1:0),0);
+  let cur=pairs();
+  for(let it=0;cur&&it<out.length*3;it++){ /* swap one of a same-weapon pair with any question, keeping the swap that lowers the count most */
+    const i=out.findIndex((q,k)=>k&&clash(q,out[k-1]));
+    let best=-1, bestC=cur;
+    for(let j=0;j<out.length;j++){ if(j===i) continue; [out[i],out[j]]=[out[j],out[i]]; const c=pairs(); if(c<bestC){bestC=c;best=j;} [out[i],out[j]]=[out[j],out[i]]; }
+    if(best<0) break;
+    [out[i],out[best]]=[out[best],out[i]]; cur=bestC;
   }
   return out;
 }
