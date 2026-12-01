@@ -2905,14 +2905,27 @@ function floatText(el,html,color){
 
 /* ------------------------------------------------------------------ lesson engine */
 let L=null;
+/* random order that spreads each question type evenly through the lesson (a lesson with 16 part questions out of 21
+   gets runs of about 3, not 8 in a row), then moves a question when the same weapon would come twice in a row */
+function spreadQs(a){
+  const groups={}; shuffle(a).forEach(q=>(groups[q.t]=groups[q.t]||[]).push(q));
+  const out=Object.values(groups).flatMap(g=>g.map((q,i)=>({q,k:(i+0.2+Math.random()*0.6)/g.length}))).sort((x,y)=>x.k-y.k).map(x=>x.q);
+  const clash=(x,y)=>x&&y&&x.w&&x.w===y.w, okAt=(q,k,skip)=>![k-1,k+1].some(n=>n!==skip&&clash(q,out[n]));
+  for(let pass=0;pass<2;pass++) for(let i=1;i<out.length;i++){
+    if(!clash(out[i],out[i-1])) continue;
+    const j=out.findIndex((q,k)=>Math.abs(k-i)>1&&okAt(q,i,-1)&&okAt(out[i],k,-1)&&!clash(q,out[i])); /* a swap that leaves no new pair */
+    if(j>=0) [out[i],out[j]]=[out[j],out[i]];
+  }
+  return out;
+}
 function startLesson(f,custom){
   const u=f.u, all=u.lessons.flatMap(l=>l.qs), st=stageOf(f), full=isFull(f);
   let qs, timed=false;
   if(custom) qs=custom;
   else if(f.n.t==="lesson"){
     const own=u.lessons[f.n.li].qs, stage=full?0:st;
-    if(stage===1){ const extra=shuffle(all.filter(q=>!own.includes(q)&&q.t!=="match")).slice(0,2); qs=shuffle([...own,...extra]); }
-    else qs=shuffle(own);
+    if(stage===1){ const extra=shuffle(all.filter(q=>!own.includes(q)&&q.t!=="match")).slice(0,2); qs=spreadQs([...own,...extra]); }
+    else qs=spreadQs(own);
     timed=stage===2;
   } else qs=f.n.t==="review"?shuffle(all).slice(0,6):shuffle(all).slice(0,15);
   if(!f.blitz) qs=toBuild(qs);
