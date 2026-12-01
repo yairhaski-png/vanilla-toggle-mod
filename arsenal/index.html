@@ -2557,7 +2557,7 @@ const isDone=f=>!!S.done[f.key];
 const isOpen=i=>i===0||isDone(FLAT[i-1]);
 const unitDone=id=>FLAT.filter(f=>f.u.id===id).every(isDone);
 const lessonsDone=()=>FLAT.filter(f=>f.n.t!=="chest"&&isDone(f)).length;
-const RANKS=[[0,"טירון"],[60,"טוראי"],[150,"רב\"ט"],[300,"סמל"],[500,"סמ\"ר"],[800,"רס\"ל"],[1200,"קצין"]];
+const RANKS=[[0,"טירון"],[60,"טוראי"],[150,"רב\"ט"],[300,"סמל"],[500,"סמ\"ר"],[800,"רס\"ל"],[1200,"סג\"ם"],[1800,"סגן"],[2600,"סרן"],[3500,"רס\"ן"]]; /* officer ranks keep the climb going past the first 1,200 XP */
 const rankInfo=()=>{let i=RANKS.findLastIndex(r=>S.xp>=r[0]);const cur=RANKS[i],nx=RANKS[i+1];return{name:cur[1],next:nx&&nx[1],pct:nx?(S.xp-cur[0])/(nx[0]-cur[0])*100:100,need:nx?nx[0]-S.xp:0};};
 const BADGES=[
   {n:"טירון",d:"השלם שיעור ראשון",ic:"i-star",c:"#58C21B",v:()=>lessonsDone(),max:1},
