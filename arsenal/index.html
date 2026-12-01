@@ -2927,7 +2927,7 @@ function startLesson(f,custom){
     if(stage===1){ const extra=shuffle(all.filter(q=>!own.includes(q)&&q.t!=="match")).slice(0,2); qs=spreadQs([...own,...extra]); }
     else qs=spreadQs(own);
     timed=stage===2;
-  } else qs=f.n.t==="review"?shuffle(all).slice(0,6):shuffle(all).slice(0,15);
+  } else qs=spreadQs(shuffle(all).slice(0,f.n.t==="review"?6:15));
   if(!f.blitz) qs=toBuild(qs);
   L={practice:f.n.t==="practice",f,qs,i:0,first:0,firstTotal:qs.length,mistakes:[],state:"answer",sel:null,combo:0,t0:Date.now(),timed,stage:full?-1:st,pct:0,xpRun:0};
   $("#lesson").hidden=false; document.body.style.overflow="hidden";
